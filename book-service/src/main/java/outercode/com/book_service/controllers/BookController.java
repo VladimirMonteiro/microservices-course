@@ -5,10 +5,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
+import outercode.com.book_service.dto.ExchangeDTO;
 import outercode.com.book_service.environment.InstanceInformationService;
 import outercode.com.book_service.models.Book;
+import outercode.com.book_service.proxy.ExchangeProxy;
+import outercode.com.book_service.repository.BookRepository;
 
-import java.util.Date;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping(value = "/book-service")
@@ -17,15 +22,55 @@ public class BookController {
     @Autowired
     private InstanceInformationService informationService;
 
+    @Autowired
+    private BookRepository bookRepository;
+
+    @Autowired
+    private ExchangeProxy proxy;
+
     @GetMapping(value = "/{id}/{currency}")
     public Book findBook (@PathVariable Long id, @PathVariable String currency) {
-        return new Book(
-                1L,
-                "Vladimir",
-                "Clean Code",
-                new Date(),
-                15.8,
-                "BRL",
-                "Port " + informationService.retrieveServerPort());
+
+        var port = informationService.retrieveServerPort();
+        var book = bookRepository.findById(id).orElseThrow();
+
+
+
+        var exchange = proxy.getExchange(book.getPrice(), "USD", currency);
+
+        book.setEnvironment(port + " FEIGN");
+        book.setPrice(exchange.getConvertedValue());
+        book.setCurrency(currency);
+        return book;
     }
+
+    // USING RESTCLIENT
+    /*
+     @GetMapping(value = "/{id}/{currency}")
+    public Book findBook (@PathVariable Long id, @PathVariable String currency) {
+
+        var port = informationService.retrieveServerPort();
+        var book = bookRepository.findById(id).orElseThrow();
+
+        HashMap<String, String> params = new HashMap<>();
+        params.put("amount", book.getPrice().toString());
+        params.put("from", "USD");
+        params.put("to", currency);
+
+        RestClient restClient = RestClient.create();
+
+        var exchange = restClient.get()
+                .uri("http://localhost:8000/exchange-service/{amount}/{from}/{to}", params)
+                .retrieve()
+                .body(ExchangeDTO.class);
+
+        book.setEnvironment(port);
+        book.setPrice(exchange.getConvertedValue());
+        book.setCurrency(currency);
+        return book;
+    }
+    *
+    *
+    *
+    * */
 }
