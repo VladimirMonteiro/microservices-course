@@ -7,7 +7,7 @@ import outercode.com.book_service.dto.ExchangeDTO;
 
 import java.math.BigDecimal;
 
-@FeignClient(name = "exchange-service", url = "localhost:8000")
+@FeignClient(name = "exchange-service")
 public interface ExchangeProxy {
 
     @GetMapping(value = "/exchange-service/{amount}/{from}/{to}")
