@@ -1,5 +1,7 @@
 package outercode.com.book_service.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,6 +14,7 @@ import outercode.com.book_service.repository.BookRepository;
 
 import java.util.HashMap;
 
+@Tag(name = "Book endpoint")
 @RestController
 @RequestMapping(value = "/book-service")
 public class BookController {
@@ -26,6 +29,7 @@ public class BookController {
     private ExchangeProxy proxy;
 
     @GetMapping(value = "/{id}/{currency}")
+    @Operation(summary = "Find specific book by your ID.")
     public Book findBook (@PathVariable Long id, @PathVariable String currency) {
 
         var port = informationService.retrieveServerPort();
