@@ -28,5 +28,5 @@ jobs:
         distribution: 'adopt'
 
     - name: Build Eureka Service Registry Docker Image
-      working-directory: ./microservices-course\service-registry
+      working-directory: ./service-registry
       run: mvn spring-boot:build-image -DskipTests
