@@ -1,2 +1,119 @@
 services:
-  
+  zipkin-server:
+    image: openzipkin/zipkin:3.5.1
+    ports:
+      - "9411:9411"
+    restart: always
+    networks:
+      - outer-code-network
+
+  service-registry:
+    image: engvladimir/service-registry:0.0.1-SNAPSHOT
+    ports:
+      - "8761:8761"
+    restart: always
+    networks:
+      - outer-code-network
+    depends_on:
+      - zipkin-server
+
+  api-gateway:
+    image: engvladimir/api-gateway:0.0.1-SNAPSHOT
+    ports:
+      - "8765:8765"
+    restart: always
+    environment:
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin-server:9411/api/v2/spans
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka
+    networks:
+      - outer-code-network
+    depends_on:
+      - zipkin-server
+      - service-registry
+
+  book-db:
+    image: postgres:17
+    restart: always
+    environment:
+      TZ: America/Sao_Paulo
+      POSTGRES_USER: docker
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: book-service
+    ports:
+      - "3310:5432"
+    volumes:
+      - book-db-data:/var/lib/postgresql/data
+    networks:
+      - outer-code-network
+
+  exchange-db:
+    image: postgres:17
+    restart: always
+    environment:
+      TZ: America/Sao_Paulo
+      POSTGRES_USER: docker
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: exchange-service
+    ports:
+      - "3308:5432"
+    volumes:
+      - exchange-db-data:/var/lib/postgresql/data
+    networks:
+      - outer-code-network
+
+  exchange-service:
+    image: engvladimir/exchange-service:0.0.1-SNAPSHOT
+    build:
+      context: ../exchange-service
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      TZ: America/Sao_Paulo
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin-server:9411/api/v2/spans
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka
+      EUREKA_INSTANCE_HOSTNAME: exchange-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://exchange-db:5432/exchange-service
+      SPRING_DATASOURCE_USERNAME: docker
+      SPRING_DATASOURCE_PASSWORD: admin123
+    depends_on:
+      - zipkin-server
+      - service-registry
+      - exchange-db
+    networks:
+      - outer-code-network
+    ports:
+      - "8000:8000"
+
+  book-service:
+    image: engvladimir/book-service:0.0.1-SNAPSHOT
+    build:
+      context: ../book-service
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      TZ: America/Sao_Paulo
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin-server:9411/api/v2/spans
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka
+      EUREKA_INSTANCE_HOSTNAME: book-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://book-db:5432/book-service
+      SPRING_DATASOURCE_USERNAME: docker
+      SPRING_DATASOURCE_PASSWORD: admin123
+    depends_on:
+      - zipkin-server
+      - service-registry
+      - book-db
+    networks:
+      - outer-code-network
+    ports:
+      - "8100:8100"
+
+networks:
+  outer-code-network:
+    name: outer-code-network
+    driver: bridge
+
+volumes:
+  book-db-data:
+  exchange-db-data:

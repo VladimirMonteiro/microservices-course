@@ -2,12 +2,12 @@ server:
   port: 8765
 
 eureka:
-  instance:
-    hostname: localhost
-    prefer-ip-address: false
+#  instance:
+#    hostname: localhost
+#    prefer-ip-address: false
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
 
 spring:
   application:
@@ -28,3 +28,6 @@ management:
   tracing:
     sampling:
       probability: 1.0
+    export:
+      zipkin:
+        endpoint: ${MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT:http://localhost:9411/api/v2/spans}
