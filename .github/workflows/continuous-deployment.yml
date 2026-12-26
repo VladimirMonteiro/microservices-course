@@ -30,3 +30,19 @@ jobs:
     - name: Build Eureka Service Registry Docker Image
       working-directory: ./service-registry
       run: mvn spring-boot:build-image -DskipTests
+
+    - name: Build API Gateway Docker Image
+      working-directory: ./ap-gateway
+      run: mvn spring-boot:build-image -DskipTests
+
+    - name: Build Exchange Microservice Docker Image
+      working-directory: ./exchange-service
+      run: mvn clean package
+
+    - name: Build Book Microservice Docker Image
+      working-directory: ./book-service
+      run: mvn clean package
+
+    - name: Docker Compose Build
+      working-directory: ./service-registry
+      run: docker compose build
