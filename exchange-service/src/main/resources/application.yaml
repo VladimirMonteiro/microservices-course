@@ -1,13 +1,6 @@
+
 server:
   port: 8000
-
-eureka:
-  instance:
-    hostname: localhost
-    prefer-ip-address: false
-  client:
-    service-url:
-      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
 
 spring:
   application:
@@ -15,18 +8,30 @@ spring:
 
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/exchange-service
-    username: docker
-    password: SPRING_DATASOURCE_PASSWORD:admin123
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/exchange-service}
+    username: ${SPRING_DATASOURCE_USERNAME:docker}
+    password: ${SPRING_DATASOURCE_PASSWORD:admin123}
 
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
     properties:
       hibernate:
         format_sql: true
     show-sql: true
+
+  flyway:
+    enabled: true
+
+eureka:
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    prefer-ip-address: ${EUREKA_INSTANCE_PREFER_IP_ADDRESS:false}
+
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
 
 management:
   tracing:
