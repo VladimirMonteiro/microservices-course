@@ -19,4 +19,3 @@ jobs:
       with:
         username: ${{secrets.DOCKER_USERNAME}}
         password: ${{secrets.DOCKER_ACCESS_TOKEN}}
-      run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
