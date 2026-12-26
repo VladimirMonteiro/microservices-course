@@ -32,7 +32,7 @@ jobs:
       run: mvn spring-boot:build-image -DskipTests
 
     - name: Build API Gateway Docker Image
-      working-directory: ./ap-gateway
+      working-directory: ./api-gateway
       run: mvn spring-boot:build-image -DskipTests
 
     - name: Build Exchange Microservice Docker Image
